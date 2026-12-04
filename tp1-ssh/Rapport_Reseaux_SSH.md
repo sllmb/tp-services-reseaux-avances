@@ -177,6 +177,35 @@ qui confirme que le trafic HTTP a bien été redirigé vers le serveur
 distant à travers la connexion SSH chiffrée, sans qu’aucun port web
 n’ait eu besoin d’être ouvert directement sur le pare-feu.
 
+5.  **Tunnel vers la base de données MariaDB**  
+    Nous avons ensuite testé un second tunnel, cette fois vers le port
+    3306 (MariaDB) du serveur, en redirigeant le port local 3307 :
+
+- *ssh -L 3307:localhost:3306 slmb@192.168.50.254*
+
+![](media/image8.png)
+
+Sans fermer cette fenêtre, nous avons vérifié depuis une seconde invite
+de commande qu’un second port local était bien en écoute :
+
+- *netstat -ano \| findstr 3307*
+
+![](media/image9.png)
+
+Nous avons enfin interrogé la base de données à travers ce tunnel, avec
+un client MySQL installé sur Windows :
+
+- *mysql -h 127.0.0.1 -P 3307 -u slmb -p tpssh -e "SELECT \* FROM
+  etudiants;"*
+
+![](media/image10.png)
+
+La requête a renvoyé les deux lignes de la table etudiants, alors que
+MariaDB n’écoute que sur 127.0.0.1 du serveur et n’est donc pas
+accessible directement depuis une autre machine. Ce test confirme que le
+tunnel SSH permet aussi de sécuriser l’accès à une base de données
+distante, tout comme il l’a fait pour le service web.
+
 # Conclusion
 
 Au terme de ce travail, nous avons réussi à installer et configurer une
@@ -185,10 +214,11 @@ et vérifier la connectivité avec la machine physique. Les tests réalisés
 nous ont permis d’identifier et de résoudre différents problèmes liés au
 mode réseau et au pare-feu. Nous avons aussi expérimenté
 l’authentification par clés SSH, illustrant la complémentarité entre
-chiffrement symétrique et asymétrique, puis mis en place un tunnel SSH
-redirigeant un port local vers le serveur web de la VM, ce qui nous a
-permis de constater concrètement l’intérêt du tunneling pour sécuriser
-l’accès à un service distant. Ce projet nous a ainsi permis de mieux
+chiffrement symétrique et asymétrique, puis mis en place deux tunnels
+SSH, l’un vers le serveur web Apache et l’autre vers la base de données
+MariaDB, ce qui nous a permis de constater concrètement l’intérêt du
+tunneling pour sécuriser l’accès à des services distants qui n’écoutent
+qu’en local sur le serveur. Ce projet nous a ainsi permis de mieux
 comprendre les mécanismes de communication sécurisée et les enjeux de
 configuration réseau dans un environnement virtualisé.
 
