@@ -238,7 +238,48 @@ points suivants :
 - nous avons vérifié que le Kea Control Agent répond aux commandes HTTP
   et que la commande lease4-get-all retourne le bail attendu.
 
-# 8. Conclusion
+# 8. Contre-épreuve : client avec une adresse MAC non réservée
+
+Afin de vérifier que seule l’adresse MAC réservée obtient l’adresse
+192.168.50.110, et qu’un client non reconnu reçoit une adresse
+quelconque de la plage 192.168.50.100-150, nous avons ajouté une
+seconde carte réseau virtuelle à notre VM Ubuntu (adaptateur 2, sur le
+même réseau Host-only), afin de simuler un second client avec une
+adresse MAC différente et non réservée (08:00:27:7d:be:54 sur
+l’interface enp0s8).
+
+Après avoir renouvelé le bail DHCP sur cette interface, nous avons bien
+obtenu une réponse DHCPACK du serveur, mais pour l’adresse
+192.168.50.13, c’est-à-dire une adresse **en dehors** de la plage
+configurée (100-150). En interrogeant l’API REST du Kea Control Agent
+(lease4-get-all), nous avons constaté qu’aucun bail n’était enregistré
+côté Kea, y compris après plusieurs tentatives et un redémarrage complet
+de la machine virtuelle. Le journal du service a par ailleurs révélé
+l’erreur suivante au démarrage :
+
+```
+DHCPSRV_OPEN_SOCKET_FAIL failed to open socket: Failed to open socket
+on interface enp0s3, reason: failed to bind fallback socket to address
+192.168.50.254, port 67, reason: Address already in use - is another
+DHCP server running?
+```
+
+Ce message indique qu’un autre processus occupe le port UDP 67 sur
+cette interface avant même le démarrage de Kea, empêchant celui-ci
+d’ouvrir son propre socket d’écoute. Nous n’avons pas réussi à
+identifier ce second processus dans le temps imparti (il ne s’agissait
+ni d’ISC DHCP, ni de dnsmasq, ni du serveur DHCP intégré de VirtualBox,
+que nous avons chacun vérifiés et exclus). Nous n’avons donc pas pu
+confirmer avec certitude que l’adresse 192.168.50.13 provenait bien de
+Kea plutôt que de ce processus concurrent non identifié.
+
+Cette contre-épreuve reste donc **incomplète** : elle montre qu’un
+client avec une adresse MAC non réservée reçoit une adresse différente
+de 192.168.50.110, ce qui est le comportement attendu, mais nous
+n’avons pas pu vérifier avec certitude que cette adresse provient du
+pool Kea plutôt que d’un service concurrent sur le même port.
+
+# 9. Conclusion
 
 Ce TP nous a permis de mettre en œuvre un service DHCPv4 avec Kea et
 d’en vérifier le fonctionnement à plusieurs niveaux. Grâce à la
