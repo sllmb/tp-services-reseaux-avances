@@ -59,7 +59,7 @@ Windows, nous avons bien obtenu l’adresse attendue.
 
 - ipconfig /renew "Ethernet 3"
 
-![](media/image1.png)
+![](media/01-reservation-mac-ip-client-windows.png)
 
 *Adresse IPv4 réservée sur le client Windows 11*
 
@@ -80,7 +80,7 @@ confirmer son attribution.
 
 - sudo tshark -r /tmp/dhcp-capture.pcap -Y bootp
 
-![](media/image2.png)
+![](media/02-capture-tshark-sequence-dora.png)
 
 *Échanges DHCP — séquence DORA*
 
@@ -115,7 +115,7 @@ dhcp4_subnet.
 
 - SHOW TABLES;
 
-![](media/image3.png)
+![](media/03-initialisation-schema-mysql-kea.png)
 
 *Initialisation du schéma MySQL Kea*
 
@@ -139,11 +139,10 @@ address correspond à l’adresse IPv4 stockée sous forme entière. Ce
 résultat nous confirme que le bail attribué par Kea est bien enregistré
 dans MySQL.
 
-![](media/image4.png)
+![](media/04-verification-bail-table-lease4.png)
 
 *Vérification du bail dans la table lease4*
 
-# 
 
 # 5. Administration du serveur avec le Kea Control Agent
 
@@ -161,9 +160,9 @@ est conservé dans le fichier /etc/kea/kea-api-password. Pour des raisons
 de sécurité, nous ne faisons pas apparaître le contenu de ce fichier
 dans les captures ni dans le rapport.
 
-![](media/image5.png)
+![](media/05-etat-service-kea-control-agent.png)
 
-État actif du service Kea Control Agent
+*État actif du service Kea Control Agent.*
 
 ## 5.2. Activation des commandes de gestion des baux
 
@@ -193,7 +192,7 @@ sous-réseau et la durée de validité de 4 000 secondes. Ce résultat nous
 confirme que le Control Agent transmet correctement la commande à Kea et
 nous retourne les informations du bail.
 
-![](media/image6.png)
+![](media/06-reponse-api-rest-lease4-get-all.png)
 
 *Réponse de l’API REST — lease4-get-all*
 

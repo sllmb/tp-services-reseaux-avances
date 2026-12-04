@@ -1,2 +1,18 @@
-# tp-services-reseaux-avances
-Travaux pratiques du module Services Réseaux Avancés
+# Services Réseaux Avancés — Travaux pratiques
+
+**École Supérieure Polytechnique (ESP) — Université Cheikh Anta Diop (UCAD)**
+**L3 GLSI A**
+
+**Réalisé par :** DIENE Salamba
+
+## Liste des TP
+
+| N° | Titre | Rapport |
+|---|---|---|
+| 1 | Mise en place du protocole SSH (connexion, clés, tunnels) | [tp1-ssh/Rapport_Reseaux_SSH.md](tp1-ssh/Rapport_Reseaux_SSH.md) |
+| 2 | DHCP avec Kea, backend MySQL et API REST | [tp2-dhcp-kea/Rapport_TP_DHCP_Kea_MySQL_API_REST.md](tp2-dhcp-kea/Rapport_TP_DHCP_Kea_MySQL_API_REST.md) |
+
+## Organisation du dépôt
+
+- `tpN-<sujet>/Rapport_*.md` : rapport du TP n
+- `tpN-<sujet>/media/` : captures d'écran du TP n, nommées dans l'ordre du rapport
