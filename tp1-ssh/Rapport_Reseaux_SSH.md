@@ -1,0 +1,195 @@
+**Rédiger par :**
+
+**DIENE Salamba**
+
+# Introduction
+
+Dans le cadre du cours de réseaux, ce travail pratique a pour objectif
+de mettre en place une communication sécurisée entre une machine
+physique et une machine virtuelle Ubuntu à l’aide du protocole SSH.
+Après l’installation de VirtualBox et la configuration d’Ubuntu, nous
+avons testé la connectivité entre les deux machines, puis établi une
+connexion client/serveur. Enfin, nous avons généré et utilisé des clés
+publiques et privées afin de renforcer la sécurité de
+l’authentification. Ce rapport présente les différentes étapes de cette
+mise en œuvre, les résultats obtenus, les conclusions tirées et
+éventuellement les problèmes que nous avons rencontrés.
+
+**Outils utilisés** : VirtualBox, Ubuntu, OpenSSH, terminal, invite de
+commande Windows.
+
+# Installation et configuration de la machine virtuelle
+
+## Installation de VirtualBox
+
+Afin de créer un environnement isolé pour nos tests, nous avons installé
+**Oracle VirtualBox** sur la machine physique. Cet outil permet de
+simuler une machine virtuelle et de gérer ses paramètres (mémoire,
+disque dur, carte réseau).
+
+## Création de la machine virtuelle Ubuntu
+
+Nous avons créé une machine virtuelle Ubuntu (64-bit) avec 2 Go de RAM
+et 20 Go de disque dur virtuel, puis installé Ubuntu à partir de l’image
+ISO officielle en suivant l’assistant d’installation.
+
+## Installation de SSH (Étape 1 du TP)
+
+Une fois Ubuntu installé, nous avons configuré le réseau et installé le
+service SSH :
+
+- Depuis le terminal, nous procédons aux étapes suivantes :
+
+<!-- -->
+
+- *sudo apt update && sudo apt upgrade*
+
+- *sudo apt install openssh-server*
+
+- *systemctl status ssh*
+
+Lors de cette commande, nous avons constaté que le service **n’était pas
+actif**. Le message indiquait que le démon SSH ne s’exécutait pas
+correctement. Pour résoudre ce petit souci nous avons entré cette
+commande :
+
+- *sudo systemctl enable ssh*
+
+# Connexion SSH depuis le client (Étape 2 du TP)
+
+Nous avons identifié l’adresse IP de la VM (192.168.50.254) avec ***ip
+a***. Le test de ping depuis la machine physique a échoué pour deux
+raisons :
+
+1.  **Mode NAT :** ne permet pas une communication directe. Nous avons
+    donc choisi le mode Bridge, qui place la VM sur le même réseau que
+    l’hôte.
+
+2.  **Pare-feu actif :** vérifié avec ***sudo ufw status***. Après
+    désactivation temporaire (***sudo ufw disable***), le ping a
+    fonctionné. Nous avons ensuite ajusté le pare-feu pour autoriser les
+    connexions nécessaires.
+
+Grâce à cette configuration, nous avons pu établir avec succès la
+connexion par ping et préparer l’accès SSH.
+
+1.  **Test de connexion SSH**  
+    Enfin, nous avons tenté une connexion SSH depuis la machine physique
+    :
+
+- *ssh slmb@192.168.50.254*
+
+![](media/image1.png)
+
+> La figure ci-dessous présente la preuve de notre connexion SSH établie
+> avec succès.
+
+À ce stade, notre connexion SSH repose sur un chiffrement symétrique.
+Une clé de session unique est générée et partagée entre le client et le
+serveur, ce qui permet de sécuriser les échanges de données de manière
+efficace. Cependant ce chiffrement n’est pas adapté à tous les
+protocoles. Ainsi nous avons fait une authentification asymétrique : un
+chiffrement asymétrique consiste à utiliser deux clés différentes (une
+clé publique pour chiffrer et une clé privée pour déchiffrer).
+
+# Configuration des clés SSH (Étape 3 du TP)
+
+Après avoir validé la connexion SSH avec chiffrement symétrique, nous
+avons mis en place une authentification asymétrique afin de renforcer la
+sécurité et d’éviter l’utilisation systématique du mot de passe.
+
+1.  **Génération de la paire de clés**  
+    Sur la machine physique (client), nous avons généré une paire de
+    clés publique/privée avec la commande :
+
+- *ssh-keygen -t rsa -b 4096*
+
+> Cette opération a produit deux fichiers :
+
+- une **clé privée** (conservée sur le client et jamais partagée),
+
+- une **clé publique** (destinée à être copiée sur le serveur).
+
+![](media/image2.png)
+
+2.  **Copie de la clé publique sur le serveur**  
+    Nous avons ensuite transféré la clé publique vers la machine
+    virtuelle Ubuntu :
+
+- *ssh-copy-id slmb@192.168.50.254*
+
+3.  **Connexion sans mot de passe**  
+    Enfin, nous avons testé la connexion SSH :
+
+- *ssh <slmb@192.168.50.254>*
+
+La connexion s’est établie avec succès, sans demande de mot de passe,
+grâce au mécanisme de chiffrement asymétrique.
+
+# Tunnel SSH en ligne de commande (Étape 4 du TP)
+
+Le TP propose aussi de créer un tunnel SSH, c’est-à-dire faire passer un
+autre protocole (par exemple HTTP ou MySQL) à travers la connexion SSH
+déjà établie entre le client et le serveur. Concrètement, on redirige un
+port local vers un port du serveur distant : tout ce qui est envoyé sur
+ce port local est transporté de façon chiffrée jusqu’au serveur, puis
+redirigé vers le service voulu (un serveur web ou une base de données
+par exemple).
+
+Pour cette étape, nous avons utilisé Apache comme service web à exposer
+à travers le tunnel, sur la machine virtuelle Ubuntu qui nous sert de
+serveur SSH.
+
+1.  **Installation et vérification du service web**  
+    Sur le serveur, nous avons activé Apache et vérifié qu’il écoutait
+    bien sur le port 80 :
+
+- *sudo systemctl enable --now apache2*
+
+- *sudo ss -tlnp \| grep ':80'*
+
+![](media/image4.png)
+
+2.  **Création du tunnel depuis le client**  
+    Depuis l’invite de commande Windows, nous avons ouvert le tunnel SSH
+    en redirigeant le port local 1024 vers le port 80 du serveur :
+
+- *ssh -L 1024:localhost:80 slmb@192.168.50.254*
+
+![](media/image5.png)
+
+3.  **Vérification du tunnel côté client**  
+    Sans fermer cette fenêtre, nous avons vérifié depuis une seconde
+    invite de commande qu’un port local était bien en écoute :
+
+- *netstat -ano \| findstr 1024*
+
+![](media/image6.png)
+
+4.  **Test dans le navigateur**  
+    Nous avons enfin ouvert la page suivante dans le navigateur,
+    toujours sans fermer le tunnel :
+
+![](media/image7.png)
+
+La page du site s’est affichée correctement sur le port local 1024, ce
+qui confirme que le trafic HTTP a bien été redirigé vers le serveur
+distant à travers la connexion SSH chiffrée, sans qu’aucun port web
+n’ait eu besoin d’être ouvert directement sur le pare-feu.
+
+# Conclusion
+
+Au terme de ce travail, nous avons réussi à installer et configurer une
+machine virtuelle Ubuntu sous VirtualBox, mettre en place le service SSH
+et vérifier la connectivité avec la machine physique. Les tests réalisés
+nous ont permis d’identifier et de résoudre différents problèmes liés au
+mode réseau et au pare-feu. Nous avons aussi expérimenté
+l’authentification par clés SSH, illustrant la complémentarité entre
+chiffrement symétrique et asymétrique, puis mis en place un tunnel SSH
+redirigeant un port local vers le serveur web de la VM, ce qui nous a
+permis de constater concrètement l’intérêt du tunneling pour sécuriser
+l’accès à un service distant. Ce projet nous a ainsi permis de mieux
+comprendre les mécanismes de communication sécurisée et les enjeux de
+configuration réseau dans un environnement virtualisé.
+
+![](media/image3.png)
