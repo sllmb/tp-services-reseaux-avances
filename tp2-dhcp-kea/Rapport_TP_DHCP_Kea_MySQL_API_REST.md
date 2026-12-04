@@ -1,7 +1,5 @@
 # TP 2 : DHCP avec Kea, backend MySQL et API REST
 
-![Logo UCAD](media/00-logo-ucad.png)
-
 **Services Réseaux Avancés — L3 GLSI A — ESP / UCAD**
 
 **Présenté par :** DIÈNE Salamba
