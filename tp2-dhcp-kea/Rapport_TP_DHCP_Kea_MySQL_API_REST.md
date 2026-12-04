@@ -1,10 +1,12 @@
-**Présentée par :**
+# TP 2 : DHCP avec Kea, backend MySQL et API REST
 
-DIÈNE Salamba
+![Logo UCAD](media/00-logo-ucad.png)
 
-**Environnement :**
+**Services Réseaux Avancés — L3 GLSI A — ESP / UCAD**
 
-Ubuntu 25.10 sous VirtualBox et Windows 11 comme client
+**Présenté par :** DIÈNE Salamba
+
+**Environnement :** Ubuntu 25.10 sous VirtualBox et Windows 11 comme client
 
 # 1. Introduction
 

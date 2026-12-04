@@ -1,5 +1,7 @@
 # TP 1 : Mise en place du protocole SSH
 
+![Logo UCAD](media/00-logo-ucad.png)
+
 **Services Réseaux Avancés — L3 GLSI A — ESP / UCAD**
 
 **Rédigé par :** DIENE Salamba
