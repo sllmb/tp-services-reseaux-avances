@@ -12,6 +12,7 @@
 | 1 | Mise en place du protocole SSH (connexion, clés, tunnels) | [tp1-ssh/Rapport_Reseaux_SSH.md](tp1-ssh/Rapport_Reseaux_SSH.md) |
 | 2 | DHCP avec Kea, backend MySQL et API REST | [tp2-dhcp-kea/Rapport_TP_DHCP_Kea_MySQL_API_REST.md](tp2-dhcp-kea/Rapport_TP_DHCP_Kea_MySQL_API_REST.md) |
 | 3 | Bureau à distance (RDP) | [tp3-rdp/Rapport_TP_RDP.md](tp3-rdp/Rapport_TP_RDP.md) |
+| 4 | Bureau à distance (VNC / noVNC) | [tp4-vnc-novnc/Rapport_TP_VNC_noVNC.md](tp4-vnc-novnc/Rapport_TP_VNC_noVNC.md) |
 
 ## Organisation du dépôt
 
